@@ -1,9 +1,10 @@
+import json
 import os
 import subprocess
 import urllib.request
 
-# Official Roblox Studio bootstrapper URL
-STUDIO_INSTALLER_URL = "https://setup.rbxcdn.com/RobloxStudioLauncherBeta.exe"
+VERSION_URL = "https://clientsettingscdn.roblox.com/v2/client-version/WindowsStudio64"
+CDN_BASE_URL = "https://setup-aws.rbxcdn.com"
 DOWNLOAD_FOLDER = os.path.join(os.getcwd(), "downloads")
 
 
@@ -17,7 +18,6 @@ def is_studio_installed():
     if not os.path.exists(versions_path):
         return False
 
-    # Look inside each version folder to see if the Studio executable is there
     for folder in os.listdir(versions_path):
         exe_path = os.path.join(versions_path, folder, "RobloxStudioBeta.exe")
         if os.path.exists(exe_path):
@@ -26,26 +26,30 @@ def is_studio_installed():
     return False
 
 
+def get_latest_studio_url():
+    """Fetches the current active WindowsStudio64 version hash."""
+    req = urllib.request.Request(VERSION_URL, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req) as response:
+        data = json.loads(response.read().decode())
+        version_hash = data["clientVersionUpload"]
+        return f"{CDN_BASE_URL}/{version_hash}-RobloxStudioInstaller.exe"
+
+
 def download_and_install_studio():
-    """Downloads the official Roblox Studio installer and launches it."""
+    """Downloads the latest official Roblox Studio installer and launches it."""
     if is_studio_installed():
         print("Roblox Studio is already installed on your system!")
         return
 
-    print("Roblox Studio not found. Preparing to download installer...")
-    
-    # Create a 'downloads' folder if it doesn't exist yet
     os.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
-    installer_path = os.path.join(DOWNLOAD_FOLDER, "RobloxStudioLauncherBeta.exe")
+    installer_path = os.path.join(DOWNLOAD_FOLDER, "RobloxStudioInstaller.exe")
 
     try:
-        print(f"Downloading from {STUDIO_INSTALLER_URL}...")
-        urllib.request.urlretrieve(STUDIO_INSTALLER_URL, installer_path)
-        print(f"Download complete! Saved to: {installer_path}")
-
-        print("Starting the Roblox Studio installer...")
+        installer_url = get_latest_studio_url()
+        print(f"Downloading latest Studio bootstrapper from {installer_url}...")
+        urllib.request.urlretrieve(installer_url, installer_path)
+        print("Download complete! Starting installer...")
         subprocess.Popen([installer_path])
-        
     except Exception as error:
         print(f"Something went wrong during Studio installation: {error}")
 
