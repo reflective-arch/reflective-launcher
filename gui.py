@@ -84,16 +84,16 @@ class ReflectiveLauncherApp:
     ).pack(pady=20)
 
   def run_install_roblox(self):
-    messagebox.showinfo("Launcher", "Checking and installing Roblox Player...")
     try:
-      download_and_install_roblox()
+      status = download_and_install_roblox()
+      messagebox.showinfo("Reflective Launcher", status)
     except Exception as e:
       messagebox.showerror("Error", str(e))
 
   def run_install_studio(self):
-    messagebox.showinfo("Launcher", "Checking and installing Roblox Studio...")
     try:
-      download_and_install_studio()
+      status = download_and_install_studio()
+      messagebox.showinfo("Reflective Launcher", status)
     except Exception as e:
       messagebox.showerror("Error", str(e))
 
